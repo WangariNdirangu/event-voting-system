@@ -1,6 +1,12 @@
-# voting.py - Event Voting System (Version 3: results added)
+# voting.py - Event Voting System (Version 4: no duplicate votes)
 
+# Stores each contestant's name and vote count, e.g. {"Joy": 2, "Brian": 1}
 contestants = {}
+
+# NEW: a set of people who have already voted.
+# A set cannot contain the same name twice, and checking
+# "is this name in the set?" is very fast.
+voters = set()
 
 
 def add_contestant(name):
@@ -24,9 +30,22 @@ def show_contestants():
 
 
 def cast_vote():
-    """Let someone vote for a contestant by typing their number."""
+    """Let a voter vote once for a contestant."""
     if len(contestants) == 0:
         print("No contestants yet. Add some first.")
+        return
+
+    # NEW: ask who is voting. .strip().title() cleans the name, so
+    # "amina", " AMINA " and "Amina" all count as the same person.
+    voter = input("Enter your name: ").strip().title()
+
+    if voter == "":
+        print("Name cannot be empty.")
+        return
+
+    # NEW: if this name is already in the set, they have voted before.
+    if voter in voters:
+        print(f"Sorry {voter}, you have already voted.")
         return
 
     show_contestants()
@@ -42,7 +61,10 @@ def cast_vote():
     if 1 <= number <= len(names):
         name = names[number - 1]
         contestants[name] += 1
-        print(f"Vote recorded for {name}!")
+        # NEW: only mark the person as "voted" AFTER the vote succeeds.
+        # If they typed a bad number, they can still try again.
+        voters.add(voter)
+        print(f"Thank you {voter}! Vote recorded for {name}.")
     else:
         print("That number is not on the list.")
 
@@ -53,20 +75,20 @@ def show_results():
         print("No contestants yet.")
         return
 
-    # sorted() puts the contestants in order. key=... says "sort by the
-    # vote count", and reverse=True puts the highest first
     ranked = sorted(contestants.items(), key=lambda item: item[1], reverse=True)
 
     print("\n=== Results ===")
     for position, (name, votes) in enumerate(ranked, start=1):
         print(f"{position}. {name} - {votes} vote(s)")
 
-    top_votes = ranked[0][1]  # the highest vote count
+    # NEW: show how many people have voted
+    print(f"Total voters: {len(voters)}")
+
+    top_votes = ranked[0][1]
 
     if top_votes == 0:
         print("\nNo votes have been cast yet.")
     else:
-        # Collect everyone with the highest count (more than one = a tie)
         winners = [name for name, votes in ranked if votes == top_votes]
         if len(winners) == 1:
             print(f"\nWinner: {winners[0]}")
