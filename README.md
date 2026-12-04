@@ -8,7 +8,7 @@ A command-line voting app for game nights, talent shows and competitions, built 
 - Live results with ranking and winner
 - Tie detection
 - Data saved in a SQLite database, so nothing is lost when the program closes
-![Results screen](screenshots/results.png)
+![Results screen](screenshots/Results.png)
 ## Requirements
 - Python 3.8 or newer (no extra packages needed)
 
