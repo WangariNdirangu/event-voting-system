@@ -1,13 +1,10 @@
-# voting.py - Event Voting System (Version 2: voting added)
+# voting.py - Event Voting System (Version 3: results added)
 
-# A dictionary stores each contestant's name and their vote count.
-# Example: {"Joy": 2, "Brian": 1}
 contestants = {}
 
 
 def add_contestant(name):
     """Add a new contestant with 0 votes."""
-    # .strip() removes extra spaces, .title() turns "joy" into "Joy"
     name = name.strip().title()
 
     if name == "":
@@ -15,7 +12,7 @@ def add_contestant(name):
     elif name in contestants:
         print(f"{name} is already registered.")
     else:
-        contestants[name] = 0  # start with zero votes
+        contestants[name] = 0
         print(f"{name} has been registered!")
 
 
@@ -28,29 +25,53 @@ def show_contestants():
 
 def cast_vote():
     """Let someone vote for a contestant by typing their number."""
-    # If nobody is registered, there is nothing to vote for.
     if len(contestants) == 0:
         print("No contestants yet. Add some first.")
-        return  # leave the function early
+        return
 
     show_contestants()
     choice = input("Enter the number of your choice: ")
 
-    # .isdigit() is True only if the text is made of digits, like "2"
     if not choice.isdigit():
         print("Please type a number.")
         return
 
-    number = int(choice)  # turn the text "2" into the number 2
-    names = list(contestants)  # a list of names, in order
+    number = int(choice)
+    names = list(contestants)
 
-    # Check the number is between 1 and the number of contestants
     if 1 <= number <= len(names):
-        name = names[number - 1]  # lists start counting at 0, so subtract 1
-        contestants[name] += 1  # add one vote
+        name = names[number - 1]
+        contestants[name] += 1
         print(f"Vote recorded for {name}!")
     else:
         print("That number is not on the list.")
+
+
+def show_results():
+    """Show contestants ranked from most votes to least, then the winner."""
+    if len(contestants) == 0:
+        print("No contestants yet.")
+        return
+
+    # sorted() puts the contestants in order. key=... says "sort by the
+    # vote count", and reverse=True puts the highest first
+    ranked = sorted(contestants.items(), key=lambda item: item[1], reverse=True)
+
+    print("\n=== Results ===")
+    for position, (name, votes) in enumerate(ranked, start=1):
+        print(f"{position}. {name} - {votes} vote(s)")
+
+    top_votes = ranked[0][1]  # the highest vote count
+
+    if top_votes == 0:
+        print("\nNo votes have been cast yet.")
+    else:
+        # Collect everyone with the highest count (more than one = a tie)
+        winners = [name for name, votes in ranked if votes == top_votes]
+        if len(winners) == 1:
+            print(f"\nWinner: {winners[0]}")
+        else:
+            print(f"\nIt's a tie between: {', '.join(winners)}")
 
 
 # --- Main program ---
@@ -59,9 +80,10 @@ while True:
     print("1. Add contestant")
     print("2. Show contestants")
     print("3. Vote")
-    print("4. Quit")
+    print("4. Show results")
+    print("5. Quit")
 
-    choice = input("\nChoose an option (1-4): ")
+    choice = input("\nChoose an option (1-5): ")
 
     if choice == "1":
         add_contestant(input("Contestant name: "))
@@ -70,6 +92,8 @@ while True:
     elif choice == "3":
         cast_vote()
     elif choice == "4":
+        show_results()
+    elif choice == "5":
         print("Goodbye!")
         break
     else:
